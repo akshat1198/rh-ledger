@@ -39,14 +39,24 @@ From then on, **double-click `Ledger.command`** whenever you want your numbers. 
 
 ### Windows
 
-1. **Install Python** (once): go to https://www.python.org/downloads/, download it, and in the installer **tick "Add python.exe to PATH"** before clicking Install.
-2. **Install Git** (once): download it from https://git-scm.com/download/win and run the installer with the default options. It's what lets the ledger update itself.
-3. **Get the ledger** (once): open **Command Prompt** (Start menu, type `cmd`), paste this line and press Enter:
+1. **Install Git and Python, and get the ledger** (once): open **Command Prompt** (Start menu, type `cmd`, press Enter), paste this one line and press Enter:
    ```
-   git clone https://github.com/akshat1198/rh-ledger.git "%USERPROFILE%\rh-ledger" && explorer "%USERPROFILE%\rh-ledger"
+   winget install -e --id Git.Git --accept-package-agreements --accept-source-agreements & winget install -e --id Python.Python.3.13 --accept-package-agreements --accept-source-agreements & "%ProgramFiles%\Git\cmd\git.exe" clone https://github.com/akshat1198/rh-ledger.git "%USERPROFILE%\rh-ledger" && explorer "%USERPROFILE%\rh-ledger"
    ```
-4. **Double-click `Ledger.bat`** in the folder that opened. If Windows says it protected your PC, click **More info**, then **Run anyway** (once). The first time it sets itself up (a minute or two), then opens Notepad: type your Robinhood email and password after `ROBINHOOD_USERNAME=` and `ROBINHOOD_PASSWORD=`, save, and close Notepad.
-5. **Approve the login** in the Robinhood app on your phone. The ledger opens in your browser.
+   If Windows asks "Do you want to allow this app to make changes?", click **Yes**. It's fine if it says Git or Python is already installed; it carries on. When it's done, the `rh-ledger` folder opens.
+
+   <details><summary>If that line doesn't work (for example "winget is not recognized" on an older Windows 10)</summary>
+
+   - **Python:** download it from https://www.python.org/downloads/ and, in the installer, **tick "Add python.exe to PATH"** before clicking Install.
+   - **Git:** download it from https://git-scm.com/download/win and install with the default options. It's what lets the ledger update itself.
+   - Then open a **new** Command Prompt and paste:
+     ```
+     git clone https://github.com/akshat1198/rh-ledger.git "%USERPROFILE%\rh-ledger" && explorer "%USERPROFILE%\rh-ledger"
+     ```
+   </details>
+
+2. **Double-click `Ledger.bat`** in the folder that opened. If Windows says it protected your PC, click **More info**, then **Run anyway** (once). The first time it sets itself up (a minute or two), then opens Notepad: type your Robinhood email and password after `ROBINHOOD_USERNAME=` and `ROBINHOOD_PASSWORD=`, save, and close Notepad.
+3. **Approve the login** in the Robinhood app on your phone. The ledger opens in your browser.
 
 From then on, **double-click `Ledger.bat`** whenever you want your numbers (right-click it, then "Pin to Start" or create a desktop shortcut, to keep it handy). Each time, it checks for updates first and installs them.
 
