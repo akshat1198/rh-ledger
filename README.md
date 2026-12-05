@@ -15,11 +15,44 @@ It never places, changes or cancels anything in Robinhood. It only reads.
 
 ## What you need
 
-- A Mac or Linux computer with **Python 3.11+** (`python3 --version`) and **git**.
+- A Mac, Windows or Linux computer with **Python 3.11+** and **git**. The easy setup below walks through installing both.
 - A **Robinhood** account and the Robinhood app on your phone (to approve the first login).
 - *Optional, recommended:* **Claude Code** with the **Robinhood connector** enabled for your Claude account. That gives you the `/ledger` command and Robinhood's exact realized P&L. Without it, realized P&L is a first-in-first-out estimate from your order history, which can be off when you sell specific lots or options get assigned.
+- Not an iPad or phone: the ledger runs as a small program on a computer.
 
-## Setup
+## Easy setup: double-click (Mac or Windows)
+
+For anyone who'd rather not use the Terminal day to day. Someone comfortable with computers may want to sit with you for the first run.
+
+### Mac
+
+1. **Install Python** (once): go to https://www.python.org/downloads/, press the yellow Download button, and run the installer. (The Python that comes with macOS is too old.)
+2. **Get the ledger** (once): open the **Terminal** app, paste this line and press Return:
+   ```
+   git clone https://github.com/akshat1198/rh-ledger.git ~/rh-ledger && open ~/rh-ledger
+   ```
+   If your Mac asks to install "command line developer tools", click **Install**, wait for it to finish, then paste the line again.
+3. **Double-click `Ledger.command`** in the folder that opened. The first time it sets itself up (a minute or two), then opens a TextEdit window: type your Robinhood email and password after `ROBINHOOD_USERNAME=` and `ROBINHOOD_PASSWORD=`, save, close TextEdit, and press Return in the Terminal window.
+4. **Approve the login** in the Robinhood app on your phone. The ledger opens in your browser.
+
+From then on, **double-click `Ledger.command`** whenever you want your numbers. Tip: drag it to the right side of the Dock to keep it handy. Each time, it checks for updates first and installs them, so you never have to.
+
+### Windows
+
+1. **Install Python** (once): go to https://www.python.org/downloads/, download it, and in the installer **tick "Add python.exe to PATH"** before clicking Install.
+2. **Install Git** (once): download it from https://git-scm.com/download/win and run the installer with the default options. It's what lets the ledger update itself.
+3. **Get the ledger** (once): open **Command Prompt** (Start menu, type `cmd`), paste this line and press Enter:
+   ```
+   git clone https://github.com/akshat1198/rh-ledger.git "%USERPROFILE%\rh-ledger" && explorer "%USERPROFILE%\rh-ledger"
+   ```
+4. **Double-click `Ledger.bat`** in the folder that opened. If Windows says it protected your PC, click **More info**, then **Run anyway** (once). The first time it sets itself up (a minute or two), then opens Notepad: type your Robinhood email and password after `ROBINHOOD_USERNAME=` and `ROBINHOOD_PASSWORD=`, save, and close Notepad.
+5. **Approve the login** in the Robinhood app on your phone. The ledger opens in your browser.
+
+From then on, **double-click `Ledger.bat`** whenever you want your numbers (right-click it, then "Pin to Start" or create a desktop shortcut, to keep it handy). Each time, it checks for updates first and installs them.
+
+The black window can be closed once the page opens; the ledger keeps running in the background until you restart the computer.
+
+## Setup (Terminal, Mac or Linux)
 
 ```bash
 # 1. Get the code
@@ -57,10 +90,12 @@ If you cloned somewhere other than `~/Projects/rh_ledger`, use that path in the 
 ## Everyday use
 
 - **With Claude Code:** type `/ledger`.
-- **Without:** run `./ledger_up.sh` in the folder. It starts the server in the background if it isn't running, then opens the page.
+- **Without Claude:** double-click `Ledger.command` (Mac) or `Ledger.bat` (Windows), or run `./ledger_up.sh` in the folder. They start the server in the background if it isn't running, then open the page.
 - Press **Refresh** on the page for the latest numbers. To stop the server: `kill $(lsof -ti tcp:8788)`.
 
 ## Updates
+
+**Double-click launchers update by themselves** every time you open them. For a Terminal setup:
 
 ```bash
 cd ~/Projects/rh_ledger
@@ -76,6 +111,7 @@ Or ask Claude: "update my ledger". It can run the three lines above.
 ## Troubleshooting
 
 - **The page doesn't change after an update:** reload without the browser's cache, Option+Cmd+R in Safari or Cmd+Shift+R in Chrome.
+- **Windows: "Python was not found" or it opens the Microsoft Store:** install Python from python.org and tick "Add python.exe to PATH", then double-click `Ledger.bat` again.
 - **"Server didn't come up":** read the end of `ledger.log` in the folder. Usually `.venv` or `.env` is missing, or something else is using port 8788 (start on another port with `PORT=8789 ./ledger_up.sh`).
 - **It's waiting forever:** check your phone for a Robinhood login approval.
 - **A section says "Couldn't load …":** Robinhood didn't answer for that part. Press Refresh. Numbers that depend on missing data are hidden rather than guessed.

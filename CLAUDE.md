@@ -27,6 +27,9 @@ The money math is TDD'd with known-value fixtures; keep it that way.
   so Safari never serves stale copies).
 - `static/`: vanilla page. The hero is the equation *portfolio = money put in ± growth*.
 - `skill/ledger/SKILL.md`: the `/ledger` Claude Code skill.
+- `launch.py` + `Ledger.command` (Mac) / `Ledger.bat` (Windows, CRLF via .gitattributes): double-click launchers for
+  non-technical users. Stdlib only; git pull, .venv refresh when requirements.txt changes, .env prompt, restart on
+  update (ledger.pid), open page. The Windows path can't be tested on this Mac beyond `tests/test_launch.py`.
 
 ## Data-source gotchas (verified live 2026-10-30)
 - **Deposits = `unified_transfers`, paginated by hand.** robin_stocks never pages it. `ach/transfers`
