@@ -85,3 +85,12 @@ def test_account_endpoint_reports_the_ledgers_account(client, monkeypatch):
     assert c.get("/api/account").json() == {"account_number": "123456789"}
     monkeypatch.setattr(A.D, "account_number", boom)
     assert c.get("/api/account").status_code == 503
+
+
+def test_periods_roll_with_the_calendar(client, monkeypatch):
+    from datetime import date
+    c = client()
+    monkeypatch.setattr(A, "_today", lambda: date(2028, 3, 1))
+    d = c.get("/api/summary?period=2027").json()
+    assert d["periods"] == ["2027", "2028", "since2025"] and d["is_current"] is False
+    assert c.get("/api/summary?period=2026").status_code == 400

@@ -244,3 +244,31 @@ def test_since2025_has_annual_average_years_dont():
     assert (a["net_realized_pct"] > a["total_pct"]) == (net_realized > g["total"])
     assert summary("2026")["growth"]["annual"] is None
     assert summary("2025")["growth"]["annual"] is None
+
+
+# ----------------------------- rolling year tabs -------------------------
+@pytest.mark.parametrize("today,expected", [
+    (date(2025, 6, 1), ["2025", "since2025"]),              # no year before 2025 to show
+    (date(2026, 12, 5), ["2025", "2026", "since2025"]),
+    (date(2027, 1, 1), ["2026", "2027", "since2025"]),       # rolls over on Jan 1
+    (date(2028, 3, 1), ["2027", "2028", "since2025"]),
+])
+def test_periods_are_last_year_this_year_and_since2025(today, expected):
+    assert L.periods(today) == expected
+
+
+def test_period_bounds_follow_the_calendar_in_later_years():
+    today = date(2028, 3, 1)
+    assert L.period_bounds("2027", today) == (date(2027, 1, 1), date(2027, 12, 31))   # full past year
+    assert L.period_bounds("2028", today) == (date(2028, 1, 1), today)                 # current year so far
+    assert L.period_bounds("since2025", today) == (date(2025, 1, 1), today)
+    with pytest.raises(ValueError):
+        L.period_bounds("2026", today)        # no longer a tab
+    with pytest.raises(ValueError):
+        L.period_bounds("2029", today)        # future
+
+
+def test_summary_in_a_later_year():
+    s = L.summarize("2027", date(2028, 3, 1), equity_now=EQUITY_NOW, perf=PERF, transfers=TRANSFERS,
+                    trades=TRADES, dividends=DIVS, interest=INTEREST)
+    assert (s["start"], s["end"], s["is_current"]) == ("2027-01-01", "2027-12-31", False)

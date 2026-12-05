@@ -3,7 +3,7 @@
 Minimal, read-only yearly money tracker for one Robinhood account (2025 onward).
 It shows deposits/withdrawals, portfolio value, growth with deposits removed,
 realized P&L (week/month/period), margin in use and interest, and net realized,
-for 2025 / 2026 / Since 2025 (with a money-weighted average per year).
+for last year, this year and Since 2025 (tabs roll over on Jan 1; Since 2025 has a money-weighted average per year).
 Setup and updates for people: `README.md`. Personal notes, if any: `CLAUDE.local.md` (gitignored).
 
 ## Run

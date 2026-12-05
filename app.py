@@ -75,14 +75,17 @@ def _load(refresh: bool) -> tuple[dict, dict]:
 
 
 @app.get("/api/summary")
-def api_summary(period: str = "2026", refresh: bool = False):
-    if period not in L.PERIODS:
-        raise HTTPException(400, f"period must be one of {L.PERIODS}")
+def api_summary(period: str | None = None, refresh: bool = False):
+    today = _today()
+    tabs = L.periods(today)
+    period = period or tabs[-2]                     # default: the current year
+    if period not in tabs:
+        raise HTTPException(400, f"period must be one of {tabs}")
     v, errors = _load(refresh)
     snap = v["snapshot"] or {}
     official = load_official()
     trades = L.merge_official(v["trades"], official) if v["trades"] is not None else None
-    s = L.summarize(period, _today(),
+    s = L.summarize(period, today,
                     equity_now=snap.get("equity"), perf=v["perf"] or {},
                     transfers=v["transfers"] or [], trades=trades or [],
                     dividends=v["dividends"] or [], interest=v["interest"] or [])
@@ -104,7 +107,7 @@ def api_summary(period: str = "2026", refresh: bool = False):
     s["snapshot"] = v["snapshot"]
     s["errors"] = errors
     s["as_of"] = datetime.now(ZoneInfo("America/New_York")).isoformat(timespec="seconds")
-    s["periods"] = list(L.PERIODS)
+    s["periods"] = tabs
     return s
 
 

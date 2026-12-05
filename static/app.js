@@ -2,7 +2,8 @@
 
 const $ = (id) => document.getElementById(id);
 const MINUS = "−";
-const PERIOD_LABEL = { "2025": "2025", "2026": "2026", since2025: "Since 2025" };
+// "2027" → "2027", "since2025" → "Since 2025". The server decides which tabs exist (last year, this year, since 2025).
+const periodLabel = (p) => (p.startsWith("since") ? `Since ${p.slice(5)}` : p);
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const SOURCE_LABEL = {
   snapshot: "current balances", perf: "performance history", transfers: "deposits and withdrawals",
@@ -28,17 +29,26 @@ const monthName = (ym) => { const [y, m] = ym.split("-"); return `${MONTHS[+m - 
 
 // ---------- state ----------
 const params = new URLSearchParams(location.search);
-let period = PERIOD_LABEL[params.get("period")] ? params.get("period") : String(new Date().getFullYear());
-if (!PERIOD_LABEL[period]) period = "since2025";
+let period = params.get("period");        // null → the server's default, the current year
 
-document.querySelectorAll('input[name="period"]').forEach((r) => {
-  r.checked = r.value === period;
-  r.addEventListener("change", () => {
-    period = r.value;
-    history.replaceState(null, "", `?period=${period}`);
-    load(false);
-  });
-});
+// Tabs come from the server, so a new year appears on Jan 1 without a code change.
+function renderTabs(periods, current) {
+  const fs = $("periods");
+  const have = [...fs.querySelectorAll('input[name="period"]')].map((r) => r.value).join();
+  if (have !== periods.join()) {
+    fs.querySelectorAll("label").forEach((l) => l.remove());
+    for (const p of periods) {
+      fs.insertAdjacentHTML("beforeend",
+        `<label><input type="radio" name="period" value="${esc(p)}"><span>${esc(periodLabel(p))}</span></label>`);
+    }
+    fs.querySelectorAll('input[name="period"]').forEach((r) => r.addEventListener("change", () => {
+      period = r.value;
+      history.replaceState(null, "", `?period=${period}`);
+      load(false);
+    }));
+  }
+  fs.querySelectorAll('input[name="period"]').forEach((r) => { r.checked = r.value === current; });
+}
 $("refresh").addEventListener("click", () => load(true));
 
 let inflight = 0;
@@ -48,7 +58,13 @@ async function load(refresh) {
   btn.disabled = true;
   btn.textContent = "Refreshing…";
   try {
-    const res = await fetch(`/api/summary?period=${period}${refresh ? "&refresh=1" : ""}`);
+    const q = (p) => `/api/summary?${p ? `period=${encodeURIComponent(p)}&` : ""}refresh=${refresh ? 1 : 0}`;
+    let res = await fetch(q(period));
+    if (res.status === 400 && period) {    // an old link to a year that's no longer a tab
+      period = null;
+      history.replaceState(null, "", location.pathname);
+      res = await fetch(q(null));
+    }
     if (!res.ok) throw new Error(`Server responded ${res.status}`);
     const d = await res.json();
     if (ticket !== inflight) return;          // a newer request superseded this one
@@ -70,7 +86,9 @@ function errNote(names, consequence) {
 
 // ---------- render ----------
 function render(d) {
-  const label = PERIOD_LABEL[d.period];
+  period = d.period;
+  renderTabs(d.periods, d.period);
+  const label = periodLabel(d.period);
   const errs = d.errors || {};
   const failed = (...names) => names.filter((n) => errs[n]);
   const s = $("status");

@@ -21,8 +21,15 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
-PERIODS = ("2025", "2026", "since2025")
 FIRST_YEAR = 2025
+SINCE = f"since{FIRST_YEAR}"
+
+
+def periods(today: date) -> list[str]:
+    """The tabs: last year and this year (never before FIRST_YEAR), then since FIRST_YEAR.
+    Rolls over on Jan 1, e.g. in 2028: 2027, 2028, since2025."""
+    years = [y for y in (today.year - 1, today.year) if y >= FIRST_YEAR]
+    return [str(y) for y in years] + [SINCE]
 
 
 def _f(x, default=0.0) -> float:
@@ -91,12 +98,12 @@ def parse_perf_points(points) -> dict[str, float]:
 
 # ----------------------------- helpers -----------------------------------
 def period_bounds(period: str, today: date) -> tuple[date, date]:
-    if period == "since2025":
+    if period not in periods(today):
+        raise ValueError(f"unknown period {period!r}")
+    if period == SINCE:
         return date(FIRST_YEAR, 1, 1), today
-    if period in PERIODS:
-        y = int(period)
-        return date(y, 1, 1), min(date(y, 12, 31), today)
-    raise ValueError(f"unknown period {period!r}")
+    y = int(period)
+    return date(y, 1, 1), min(date(y, 12, 31), today)
 
 
 def merge_official(fifo: list[dict], official: dict | None) -> list[dict]:
@@ -213,7 +220,7 @@ def summarize(period: str, today: date, *, equity_now, perf, transfers, trades,
             "unrealized": unreal, "unrealized_pct": pct(unreal, base),
             "annual": None,
         }
-        if period == "since2025":           # multi-year: average per year, money-weighted
+        if period == SINCE:                 # multi-year: average per year, money-weighted
             yrs = (end - start).days / 365
             flows = [t for t in transfers if start.isoformat() <= t["date"] <= end.isoformat()]
             growth["annual"] = {

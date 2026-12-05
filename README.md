@@ -2,7 +2,7 @@
 
 A small, read-only dashboard for your Robinhood account that answers one question honestly: **how much has my money actually grown, with deposits taken out?** It runs on your own computer at http://127.0.0.1:8788. Nothing is sent anywhere except to Robinhood itself.
 
-It shows, for 2025, 2026 and since 2025:
+It shows, for last year, this year and since 2025 (a new year's tab appears on January 1 by itself):
 
 - **Portfolio = money put in ± growth.** Deposits never count as gains.
 - **Total growth vs realized, side by side.** Realized is what closed trades and dividends locked in, after margin interest. Total also includes the paper change on positions you still hold.
