@@ -1,0 +1,6 @@
+robin_stocks>=3.0
+robinhood-mcp>=0.1
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-dotenv>=1.0
+pytest>=8.0

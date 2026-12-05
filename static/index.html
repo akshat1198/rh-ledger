@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12161c" media="(prefers-color-scheme: dark)">
+  <title>RH Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to numbers</a>
+  <header class="bar">
+    <h1 class="brand">Ledger</h1>
+    <fieldset class="periods" id="periods">
+      <legend class="sr-only">Period</legend>
+      <label><input type="radio" name="period" value="2025"><span>2025</span></label>
+      <label><input type="radio" name="period" value="2026"><span>2026</span></label>
+      <label><input type="radio" name="period" value="since2025"><span>Since 2025</span></label>
+    </fieldset>
+    <div class="refresh">
+      <button type="button" id="refresh">Refresh</button>
+      <span class="asof" id="asof" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <p class="status" id="status" role="status" aria-live="polite">Loading your Robinhood history… the first load takes about 20 seconds.</p>
+
+    <section class="today" id="today" aria-label="Today" hidden></section>
+
+    <section class="thesis" id="thesis" aria-labelledby="thesis-h" hidden>
+      <h2 id="thesis-h" class="eyebrow"></h2>
+      <div class="equation" id="equation"></div>
+      <div class="split" id="split" role="img"></div>
+      <div class="figures" id="figures"></div>
+      <p class="story" id="story"></p>
+    </section>
+
+    <section class="block" id="growth" aria-labelledby="growth-h" hidden>
+      <h2 id="growth-h" class="eyebrow">Growth, with deposits removed</h2>
+      <div class="cells" id="growth-cells"></div>
+    </section>
+
+    <section class="block" id="money" aria-labelledby="money-h" hidden>
+      <h2 id="money-h" class="eyebrow">Money in</h2>
+      <div class="cells" id="money-cells"></div>
+    </section>
+
+    <div class="pair">
+      <section class="block" id="realized" aria-labelledby="realized-h" hidden>
+        <h2 id="realized-h" class="eyebrow">Realized profit</h2>
+        <dl class="rows" id="realized-rows"></dl>
+      </section>
+      <section class="block" id="margin" aria-labelledby="margin-h" hidden>
+        <h2 id="margin-h" class="eyebrow">Margin</h2>
+        <dl class="rows" id="margin-rows"></dl>
+      </section>
+    </div>
+
+    <section class="block" id="monthly" aria-labelledby="monthly-h" hidden>
+      <h2 id="monthly-h" class="eyebrow">By month</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th scope="col">Month</th><th scope="col">Net deposits</th><th scope="col">Realized</th>
+            <th scope="col">Margin interest</th><th scope="col">Net realized</th>
+          </tr></thead>
+          <tbody id="monthly-body"></tbody>
+          <tfoot id="monthly-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <footer class="notes" id="notes" hidden>
+      <p><strong>How growth is measured.</strong> Growth = portfolio value − starting balance − net deposits, taken from Robinhood's deposit-adjusted performance line. Percentages are of the money put in (starting balance + net deposits). Portfolio value is equity, which already subtracts the margin loan.</p>
+      <p><strong>Average per year (Since 2025).</strong> Dollars are the total divided by the years elapsed. The yearly % is money-weighted: each deposit counts only for the time it was in the account, compounded, so it isn't the same as averaging each year's %.</p>
+      <p id="realized-note"></p>
+    </footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
