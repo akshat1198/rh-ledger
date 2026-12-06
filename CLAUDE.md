@@ -8,8 +8,8 @@ Setup and updates for people: `README.md`. Personal notes, if any: `CLAUDE.local
 
 ## Run
 **Default: `/ledger` in a Claude Code session** (skill in `skill/ledger/`, installed as a symlink at
-`~/.claude/skills/ledger`). It runs `./ledger_up.sh` (starts the server detached if it's down, then opens
-http://127.0.0.1:8788) AND syncs realized P&L. Without Claude: `./ledger_up.sh` (detached) or `./run.sh`
+`~/.claude/skills/ledger`). It runs `./ledger_up.sh` (= `launch.py` without the self-update: reuses or starts this copy's server
+detached, opens the page, prints the URL) AND syncs realized P&L. Without Claude: `./ledger_up.sh` (detached) or `./run.sh`
 (foreground, Ctrl-C to stop). It reuses the cached robin_stocks session (`~/.tokens/robinhood.pickle`);
 approve a phone push only when that session has expired. `.env` holds ROBINHOOD_USERNAME/PASSWORD
 (chmod 600, gitignored; see `.env.example`). The first load takes about 20s (full order history), then a
@@ -29,7 +29,10 @@ The money math is TDD'd with known-value fixtures; keep it that way.
 - `skill/ledger/SKILL.md`: the `/ledger` Claude Code skill.
 - `launch.py` + `Ledger.command` (Mac) / `Ledger.bat` (Windows, CRLF via .gitattributes): double-click launchers for
   non-technical users. Stdlib only; git pull, .venv refresh when requirements.txt changes, .env prompt, restart on
-  update (ledger.pid), open page. The Windows path can't be tested on this Mac beyond `tests/test_launch.py`.
+  update (ledger.pid = "<pid> <port>"), open page. The Windows path can't be tested on this Mac beyond `tests/test_launch.py`.
+  Several copies can run on one computer (one per OS account): each has a random id in `.instance` (gitignored),
+  served at `/api/instance`; the launcher reuses the port answering with its id, else takes the first free one in
+  8788–8797, and only ever stops its own pid. So never hardcode 8788 in tooling.
 
 ## Data-source gotchas (verified live 2026-10-30)
 - **Deposits = `unified_transfers`, paginated by hand.** robin_stocks never pages it. `ach/transfers`

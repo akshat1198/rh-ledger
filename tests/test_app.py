@@ -87,6 +87,14 @@ def test_account_endpoint_reports_the_ledgers_account(client, monkeypatch):
     assert c.get("/api/account").status_code == 503
 
 
+def test_instance_endpoint_reports_this_copys_id(client, monkeypatch, tmp_path):
+    c = client()
+    monkeypatch.setattr(A, "INSTANCE", tmp_path / ".instance")
+    assert c.get("/api/instance").json() == {"id": None}
+    (tmp_path / ".instance").write_text("ab12cd34\n")
+    assert c.get("/api/instance").json() == {"id": "ab12cd34"}
+
+
 def test_periods_roll_with_the_calendar(client, monkeypatch):
     from datetime import date
     c = client()

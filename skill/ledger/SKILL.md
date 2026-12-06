@@ -1,6 +1,6 @@
 ---
 name: ledger
-description: Launch the RH Ledger dashboard (http://127.0.0.1:8788) and sync its realized P&L with Robinhood's official figures. Use when the user types /ledger or says "open/launch my ledger", "sync my ledger", "check my portfolio numbers", or "how's my portfolio doing this year".
+description: Launch the RH Ledger dashboard (local, usually http://127.0.0.1:8788) and sync its realized P&L with Robinhood's official figures. Use when the user types /ledger or says "open/launch my ledger", "sync my ledger", "check my portfolio numbers", or "how's my portfolio doing this year".
 ---
 
 # RH Ledger: launch + sync
@@ -14,9 +14,10 @@ Find the ledger folder first. This skill is installed as a symlink into the repo
 Every path below is relative to `$LEDGER`.
 
 ## 1. Launch (always)
-Run `$LEDGER/ledger_up.sh`. It's idempotent: it starts the server detached if it's down, then opens
-http://127.0.0.1:8788 in the browser. If it says the server didn't come up, read the tail of `$LEDGER/ledger.log`
-and fix it (usually a missing `.venv`, a missing `.env`, or port 8788 being taken). If the log shows Robinhood
+Run `$LEDGER/ledger_up.sh`. It's idempotent: it reuses this copy's server if it's up, otherwise starts it detached,
+then opens the page. Its last line is `Open at <URL>`: use that URL as `$URL` below. It's usually
+http://127.0.0.1:8788, but another port when someone else on this computer runs their own ledger, so never assume 8788.
+If it says the server didn't start, read the tail of `$LEDGER/ledger.log` and fix it (usually a missing `.venv` or `.env`). If the log shows Robinhood
 waiting for verification, tell the user to approve the login in the Robinhood app on their phone.
 If `.venv` or `.env` doesn't exist, the ledger isn't set up yet: follow `$LEDGER/README.md` (Setup) with the user.
 
@@ -24,7 +25,7 @@ If `.venv` or `.env` doesn't exist, the ledger isn't set up yet: follow `$LEDGER
 Robinhood's official realized P&L is mobile-only, and the app can't fetch it. Only the Robinhood connector's
 `get_realized_pnl` can. Without the sync the page still works, using a FIFO estimate.
 
-0. Get the account the ledger shows: `curl -s http://127.0.0.1:8788/api/account` → `account_number`
+0. Get the account the ledger shows: `curl -s $URL/api/account` → `account_number`
    (retry for up to ~30s while the server logs in). Then call the connector's `get_accounts` and pick the entry
    whose `account_number` equals it; `get_realized_pnl` takes that entry's **`rhs_account_number`** (a different ID
    for the same account). Always use this account, even if `get_accounts` lists others.
@@ -42,7 +43,7 @@ session, skip the sync, say the page shows the FIFO estimate after the last sync
 
 ## 3. Report (short)
 Give the URL, which months were synced and that their totals matched, and a one-line pulse for the
-current year from `curl -s "http://127.0.0.1:8788/api/summary?period=$(date +%Y)"`: portfolio value,
+current year from `curl -s "$URL/api/summary?period=$(date +%Y)"`: portfolio value,
 money put in, total growth $/%, and net realized YTD. Numbers only. No trading advice.
 
 Details: `$LEDGER/CLAUDE.md`. Updating: `$LEDGER/README.md` (Updates).

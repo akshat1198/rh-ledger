@@ -21,6 +21,7 @@ import ledger as L
 from sync_official import load as load_official
 
 STATIC = Path(__file__).parent / "static"
+INSTANCE = Path(__file__).parent / ".instance"   # this copy's random id, written by launch.py
 _cache: dict[str, tuple[float, object]] = {}
 _cache_lock = threading.Lock()
 
@@ -119,6 +120,13 @@ def account():
         return {"account_number": D.account_number()}
     except Exception as e:
         raise HTTPException(503, f"Robinhood login failed: {e}")
+
+
+@app.get("/api/instance")
+def instance():
+    """This copy's random id (.instance, written by launch.py). The launcher uses it to tell its
+    own server from another person's ledger on the same computer (each gets its own port)."""
+    return {"id": INSTANCE.read_text().strip() if INSTANCE.exists() else None}
 
 
 @app.get("/")

@@ -1,6 +1,6 @@
 # RH Ledger
 
-A small, read-only dashboard for your Robinhood account that answers one question honestly: **how much has my money actually grown, with deposits taken out?** It runs on your own computer at http://127.0.0.1:8788. Nothing is sent anywhere except to Robinhood itself.
+A small, read-only dashboard for your Robinhood account that answers one question honestly: **how much has my money actually grown, with deposits taken out?** It runs on your own computer at http://127.0.0.1:8788 (or the next port up, if someone else on the same computer already runs theirs). Nothing is sent anywhere except to Robinhood itself.
 
 It shows, for last year, this year and since 2025 (a new year's tab appears on January 1 by itself):
 
@@ -62,6 +62,10 @@ From then on, **double-click `Ledger.bat`** whenever you want your numbers (righ
 
 The black window can be closed once the page opens; the ledger keeps running in the background until you restart the computer.
 
+### Sharing one computer
+
+Each person needs **their own account on the computer** (Mac: System Settings → Users & Groups → Add User; Windows: Settings → Accounts → Other users), then follows the steps above while signed in as themselves. On a Mac, Python only needs installing once per computer; on Windows, each person runs the one-line install in their own account. Each account keeps its own copy, login and numbers, and each person's ledger runs separately: the first one started gets port 8788, the next 8789, and so on. The launcher always opens the right one, so you never need to know which.
+
 ## Setup (Terminal, Mac or Linux)
 
 ```bash
@@ -82,7 +86,7 @@ open -e .env        # or any editor: fill in ROBINHOOD_USERNAME and ROBINHOOD_PA
 ./ledger_up.sh
 ```
 
-The first start logs in to Robinhood: **approve the login in the Robinhood app on your phone** *(you)*. The page opens at http://127.0.0.1:8788. The first load takes about 20 seconds while it reads your order history. After that the login is remembered (in `~/.tokens/robinhood.pickle`), so you only approve again when Robinhood expires the session.
+The first start logs in to Robinhood: **approve the login in the Robinhood app on your phone** *(you)*. The page opens at http://127.0.0.1:8788 (or the next free port; the script prints which). The first load takes about 20 seconds while it reads your order history. After that the login is remembered (in `~/.tokens/robinhood.pickle`), so you only approve again when Robinhood expires the session.
 
 If you use an authenticator app for Robinhood's two-factor login, also put its setup key in `ROBINHOOD_TOTP_SECRET`. Most people leave it blank and approve on their phone.
 
@@ -101,7 +105,7 @@ If you cloned somewhere other than `~/Projects/rh_ledger`, use that path in the 
 
 - **With Claude Code:** type `/ledger`.
 - **Without Claude:** double-click `Ledger.command` (Mac) or `Ledger.bat` (Windows), or run `./ledger_up.sh` in the folder. They start the server in the background if it isn't running, then open the page.
-- Press **Refresh** on the page for the latest numbers. To stop the server: `kill $(lsof -ti tcp:8788)`.
+- Press **Refresh** on the page for the latest numbers. To stop the server: `kill $(cut -d" " -f1 ledger.pid)`.
 
 ## Updates
 
@@ -111,7 +115,7 @@ If you cloned somewhere other than `~/Projects/rh_ledger`, use that path in the 
 cd ~/Projects/rh_ledger
 git pull
 .venv/bin/pip install -r requirements.txt     # only matters if requirements.txt changed; harmless otherwise
-kill $(lsof -ti tcp:8788) 2>/dev/null; ./ledger_up.sh
+kill $(cut -d" " -f1 ledger.pid) 2>/dev/null; ./ledger_up.sh
 ```
 
 The `/ledger` command updates with the `git pull` because it's linked. Your `.env`, your saved login and your synced realized numbers (`official_realized.json`) are never in git, so pulling never touches them.
@@ -122,7 +126,7 @@ Or ask Claude: "update my ledger". It can run the three lines above.
 
 - **The page doesn't change after an update:** reload without the browser's cache, Option+Cmd+R in Safari or Cmd+Shift+R in Chrome.
 - **Windows: "Python was not found" or it opens the Microsoft Store:** install Python from python.org and tick "Add python.exe to PATH", then double-click `Ledger.bat` again.
-- **"Server didn't come up":** read the end of `ledger.log` in the folder. Usually `.venv` or `.env` is missing, or something else is using port 8788 (start on another port with `PORT=8789 ./ledger_up.sh`).
+- **"Server didn't come up":** read the end of `ledger.log` in the folder. Usually `.venv` or `.env` is missing. If another program is using port 8788, the ledger takes the next free one by itself; to pick one, start it with `PORT=8795 ./ledger_up.sh`.
 - **It's waiting forever:** check your phone for a Robinhood login approval.
 - **A section says "Couldn't load …":** Robinhood didn't answer for that part. Press Refresh. Numbers that depend on missing data are hidden rather than guessed.
 - **Several Robinhood accounts:** the ledger shows your default account. `/ledger` syncs realized P&L for that same account.
